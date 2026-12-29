@@ -187,7 +187,7 @@
         <dependency>
             <groupId>com.github.therapi</groupId>
             <artifactId>therapi-runtime-javadoc-scribe</artifactId>
-            <version>0.15.0</version>
+            <version>0.16.0</version>
             <scope>provided</scope>
         </dependency>
 
@@ -285,7 +285,7 @@
                         <path>
                             <groupId>com.github.therapi</groupId>
                             <artifactId>therapi-runtime-javadoc-scribe</artifactId>
-                            <version>0.15.0</version>
+                            <version>0.16.0</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
