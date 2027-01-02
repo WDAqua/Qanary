@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.env.EnvironmentPostProcessor;
+import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
@@ -12,7 +12,7 @@ import org.springframework.core.env.MapPropertySource;
  * Provides framework-wide springdoc defaults so the OpenAPI description is served at
  * {@code /api-docs} (and the Swagger UI at {@code /swagger-ui/**}) for <em>every</em>
  * Qanary component, even those that do not set these properties themselves. Registered
- * via {@code META-INF/spring/org.springframework.boot.env.EnvironmentPostProcessor.imports}.
+ * via {@code META-INF/spring.factories} (key {@code org.springframework.boot.EnvironmentPostProcessor}).
  *
  * <p>The property source is added with lowest precedence ({@code addLast}), so a
  * component's own {@code application.properties} can still override it.

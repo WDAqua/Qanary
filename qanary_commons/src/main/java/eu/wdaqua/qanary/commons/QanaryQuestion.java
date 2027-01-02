@@ -14,6 +14,9 @@ import org.apache.jena.rdf.model.ResourceFactory;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -665,7 +668,11 @@ public class QanaryQuestion<T> {
         RestTemplate restTemplate = new RestTemplate();
         MultiValueMap<String, String> map = new LinkedMultiValueMap<String, String>();
         map.add("question", text);
-        String r = restTemplate.postForObject(qanaryUtils.getHostUri() + "/question", map, String.class);
+        // a URL-encoded form: since Spring Framework 7.1 a MultiValueMap without a content type is sent as multipart/form-data
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        String r = restTemplate.postForObject(qanaryUtils.getHostUri() + "/question", new HttpEntity<>(map, headers),
+                String.class);
         logger.info("DEBUG {}", r);
         JSONObject obj = new JSONObject(r);
         String uriTextRepresention = obj.get("questionURI").toString();
