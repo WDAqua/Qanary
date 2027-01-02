@@ -9,6 +9,9 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -70,7 +73,11 @@ public class QaldEvaluatorApplication {
             MultiValueMap<String, String> bodyMap = new LinkedMultiValueMap<String, String>();
             bodyMap.add("question", question.getQuestion());
             bodyMap.add("componentlist[]", components);
-            String response = restTemplate.postForObject(service.build().encode().toUri(), bodyMap, String.class);
+            // a URL-encoded form: since Spring Framework 7.1 a MultiValueMap without a content type is sent as multipart/form-data
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+            String response = restTemplate.postForObject(service.build().encode().toUri(),
+                    new HttpEntity<>(bodyMap, headers), String.class);
             logger.info("Response pipline: {}", response);
 
             // Retrieve the computed uris

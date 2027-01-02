@@ -10,7 +10,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.stereotype.Controller;
@@ -152,10 +154,12 @@ public class QanaryGerbilController {
 			priorConversation = null;
 		}
 
-		// call process executor
+		// call process executor with a URL-encoded form: since Spring Framework 7.1 a MultiValueMap without a content type is sent as multipart/form-data
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 		RestTemplate restTemplate = new RestTemplate();
 		String response = restTemplate.postForObject(qanaryConfigurator.getHost() + ":" + qanaryConfigurator.getPort()
-				+ "/startquestionansweringwithtextquestion", map, String.class);
+				+ "/startquestionansweringwithtextquestion", new HttpEntity<>(map, headers), String.class);
 		
 		org.json.JSONObject json = new org.json.JSONObject(response);
 		URI currentGraph = new URI((String) json.get("outGraph"));

@@ -9,6 +9,11 @@ import static org.mockito.Mockito.when;
 
 import org.apache.commons.cli.MissingArgumentException;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.Banner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.StandardEnvironment;
@@ -49,6 +54,24 @@ class ComponentClassesTest {
         processor.postProcessEnvironment(environment, null);
         assertEquals("/api-docs", environment.getProperty("springdoc.api-docs.path"));
         assertEquals("/swagger-ui.html", environment.getProperty("springdoc.swagger-ui.path"));
+    }
+
+    @Test
+    void springdocDefaultsAreRegisteredWithSpringBoot() {
+        // Spring Boot itself has to find the post-processor in META-INF/spring.factories;
+        // an outdated key there is ignored without any error (Spring Boot 4.2 removed
+        // org.springframework.boot.env.EnvironmentPostProcessor)
+        SpringApplication application = new SpringApplication(EmptyConfiguration.class);
+        application.setWebApplicationType(WebApplicationType.NONE);
+        application.setBannerMode(Banner.Mode.OFF);
+        try (ConfigurableApplicationContext context = application.run()) {
+            assertEquals("/api-docs", context.getEnvironment().getProperty("springdoc.api-docs.path"));
+            assertEquals("/swagger-ui.html", context.getEnvironment().getProperty("springdoc.swagger-ui.path"));
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class EmptyConfiguration {
     }
 
     // ---- QanaryComponentConfiguration ---------------------------------------
